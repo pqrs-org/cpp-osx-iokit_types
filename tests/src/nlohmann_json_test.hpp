@@ -1,4 +1,5 @@
 #include <boost/ut.hpp>
+#include <limits>
 #include <pqrs/osx/iokit_types/extra/nlohmann_json.hpp>
 
 namespace {
@@ -56,6 +57,25 @@ void exception_test() {
 void run_nlohmann_json_test() {
   using namespace boost::ut;
   using namespace boost::ut::literals;
+
+  "IOKit identifiers check the unsigned range and truncate fractions"_test = [] {
+    using namespace pqrs::osx;
+
+    auto check_range = []<class T> {
+      constexpr auto max = std::numeric_limits<uint64_t>::max();
+      expect(nlohmann::json(max).get<T>() == T(max));
+      expect(nlohmann::json(12.75).get<T>() == T(12));
+      expect(throws<pqrs::json::unmarshal_error>([] {
+        nlohmann::json(-1).get<T>();
+      }));
+      expect(throws<pqrs::json::unmarshal_error>([] {
+        nlohmann::json(0x1p64).get<T>();
+      }));
+    };
+    check_range.operator()<iokit_hid_location_id::value_t>();
+    check_range.operator()<iokit_keyboard_type::value_t>();
+    check_range.operator()<iokit_registry_entry_id::value_t>();
+  };
 
   "nlohmann_json"_test = [] {
     uint64_t u64 = 13835058055282163712ull; // 2^63 + 2^62
