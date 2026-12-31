@@ -86,9 +86,13 @@ int main() {
                                pqrs::hid::product_id::value_t,
                                pqrs::osx::iokit_hid_location_id::value_t>;
     std::unordered_set<tuple_t> set;
-    set.insert(std::make_tuple(vendor_id, product_id, location_id));
+    set.insert(std::make_tuple(vendor_id,
+                               product_id,
+                               location_id));
 
-    expect(set.contains(std::make_tuple(vendor_id, product_id, location_id)));
+    expect(set.contains(std::make_tuple(vendor_id,
+                                        product_id,
+                                        location_id)));
   };
 
   run_boost_test();
